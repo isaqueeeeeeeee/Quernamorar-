@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quer namorar comigo?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+        
+        h1 {
+            color: #ff4081;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            padding: 0 10px;
+            line-height: 1.3;
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            position: relative;
+            min-height: 150px;
+            transition: all 0.3s ease;
+            padding: 10px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            min-width: 120px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-sim {
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            color: white;
+        }
+        
+        .btn-nao {
+            background: linear-gradient(to right, #f44336, #ff9800);
+            color: white;
+            position: relative;
+            transition: left 0.5s ease, top 0.5s ease;
+        }
+        
+        .message {
+            display: none;
+            padding: 25px;
+            background-color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message h2 {
+            color: #ff4081;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .message p {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .hearts {
+            font-size: 2rem;
+            color: #ff4081;
+            margin-top: 15px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .attempts-counter {
+            margin-top: 15px;
+            font-size: 1rem;
+            color: #ff4081;
+            font-weight: bold;
+            min-height: 24px;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #777;
+            font-style: italic;
+            text-align: center;
+            padding: 0 10px;
+            max-width: 400px;
+        }
+        
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #ff4081;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .btn {
+                padding: 14px 25px;
+                font-size: 1.1rem;
+                min-width: 110px;
+            }
+            
+            .buttons-container {
+                min-height: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="main-question">Quer namorar comigo?</h1>
+        
+        <div class="buttons-container" id="buttons-container">
+            <button class="btn btn-sim" id="btn-sim">Sim</button>
+            <button class="btn btn-nao" id="btn-nao">Não</button>
+        </div>
+        
+        <div class="attempts-counter" id="attempts-counter"></div>
+        
+        <div class="message" id="message">
+            <h2>Estamos namorando agoraaa!</h2>
+            <p>Que comece o nosso lindo relacionamento! ❤️</p>
+            <div class="hearts">
+                ❤️ ❤️ ❤️
+            </div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        Tente clicar no botão "Não"! Cada vez que você clicar, ele vai fugir para outro lugar! 😉
+    </div>
+    
+    <div class="hearts-container" id="hearts-container"></div>
+
+    <script>
+        // Elementos DOM
+        const btnSim = document.getElementById('btn-sim');
+        const btnNao = document.getElementById('btn-nao');
+        const mainQuestion = document.getElementById('main-question');
+        const message = document.getElementById('message');
+        const buttonsContainer = document.getElementById('buttons-container');
+        const attemptsCounter = document.getElementById('attempts-counter');
+        const heartsContainer = document.getElementById('hearts-container');
+        
+        // Variáveis de controle
+        let escapeCount = 0;
+        
+        // Configuração inicial
+        function initialize() {
+            // Adicionar evento de clique ao botão "Sim"
+            btnSim.addEventListener('click', handleSimClick);
+            
+            // Adicionar evento de clique ao botão "Não"
+            btnNao.addEventListener('click', handleNaoClick);
+            
+            // Para dispositivos móveis
+            btnNao.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                handleNaoClick(e);
+            });
+            
+            updateAttemptsCounter();
+        }
+        
+        // Manipular clique no botão "Sim"
+        function handleSimClick() {
+            // Esconder pergunta, botões e contador
+            mainQuestion.style.display = 'none';
+            buttonsContainer.style.display = 'none';
+            attemptsCounter.style.display = 'none';
+            
+            // Mostrar mensagem de sucesso
+            message.style.display = 'block';
+            
+            // Adicionar efeitos visuais
+            document.querySelector('.container').style.background = '#ffdde1';
+            
+            // Efeito de corações
+            createHearts();
+        }
+        
+        // Manipular clique no botão "Não"
+        function handleNaoClick(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Incrementar contador de fugas
+            escapeCount++;
+            updateAttemptsCounter();
+            
+            // Efeito visual de clique
+            btnNao.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btnNao.style.transform = 'scale(1)';
+            }, 150);
+            
+            // Mover o botão para uma posição aleatória
+            moveBtnNaoRandomly();
+            
+            // Feedback visual
+            flashContainer();
+            
+            // Criar coração pequeno
+            createClickHeart(e);
+        }
+        
+        // Mover botão "Não" para posição aleatória
+        function moveBtnNaoRandomly() {
+            // Obter dimensões do container
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            
+            // Calcular limites para movimento
+            const containerWidth = containerRect.width;
+            const containerHeight = containerRect.height;
+            const btnWidth = btnNao.offsetWidth;
+            const btnHeight = btnNao.offsetHeight;
+            
+            // Garantir que o botão não saia completamente do container
+            const maxX = containerWidth - btnWidth - 10;
+            const maxY = containerHeight - btnHeight - 10;
+            
+            // Gerar posições aleatórias dentro dos limites
+            const randomX = Math.max(5, Math.random() * maxX);
+            const randomY = Math.max(5, Math.random() * maxY);
+            
+            // Aplicar posição absoluta ao botão
+            btnNao.style.position = 'absolute';
+            btnNao.style.left = randomX + 'px';
+            btnNao.style.top = randomY + 'px';
+        }
+        
+        // Atualizar contador de tentativas
+        function updateAttemptsCounter() {
+            if (escapeCount === 0) {
+                attemptsCounter.textContent = '';
+            } else if (escapeCount === 1) {
+                attemptsCounter.textContent = 'Você tentou 1 vez!';
+            } else {
+                attemptsCounter.textContent = `Você tentou ${escapeCount} vezes!`;
+            }
+        }
+        
+        // Efeito de flash no container
+        function flashContainer() {
+            buttonsContainer.style.backgroundColor = 'rgba(255, 64, 129, 0.1)';
+            setTimeout(() => {
+                buttonsContainer.style.backgroundColor = 'transparent';
+            }, 300);
+        }
+        
+        // Criar coração no local do clique
+        function createClickHeart(e) {
+            let x, y;
+            
+            if (e.type.includes('touch')) {
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY;
+            } else {
+                x = e.clientX;
+                y = e.clientY;
+            }
+            
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '❤️';
+            heart.style.left = (x - 10) + 'px';
+            heart.style.top = (y - 10) + 'px';
+            
+            heartsContainer.appendChild(heart);
+            
+            // Animação
+            heart.style.transition = 'all 1s ease';
+            heart.style.opacity = '1';
+            heart.style.transform = 'translateY(0) scale(1)';
+            
+            setTimeout(() => {
+                heart.style.opacity = '0';
+                heart.style.transform = 'translateY(-50px) scale(1.5)';
+                
+                setTimeout(() => {
+                    if (heart.parentNode) {
+                        heart.remove();
+                    }
+                }, 1000);
+            }, 100);
+        }
+        
+        // Criar efeito de corações ao aceitar
+        function createHearts() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = '❤️';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.top = '100%';
+                    heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    
+                    heartsContainer.appendChild(heart);
+                    
+                    // Animação de queda
+                    const duration = Math.random() * 3 + 2;
+                    heart.style.transition = `all ${duration}s linear`;
+                    heart.style.opacity = '1';
+                    
+                    setTimeout(() => {
+                        heart.style.top = '-50px';
+                        heart.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+                        
+                        setTimeout(() => {
+                            if (heart.parentNode) {
+                                heart.remove();
+                            }
+                        }, duration * 1000);
+                    }, 10);
+                }, i * 150);
+            }
+        }
+        
+        // Inicializar quando a página carregar
+        window.addEventListener('DOMContentLoaded', initialize);
+    </script>
+</body>
+</html>
